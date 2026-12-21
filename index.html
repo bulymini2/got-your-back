@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Got Your Back 3D 展示</title>
+<script>try{if(/[?&]lang=en\b/.test(location.search)||(!/[?&]lang=zh\b/.test(location.search)&&localStorage.getItem('gyb-lang')==='en'))document.documentElement.lang='en'}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -50,6 +51,10 @@ filter:drop-shadow(0 18px 40px rgba(0,0,0,.45))}
 body.stepping .big{font-size:clamp(34px,3.6vw,56px)}
 body.stepping .hero p{margin-top:8px;font-size:13px}
 .topnav{top:24px;right:24px;border-radius:999px;padding:5px;display:flex;gap:2px}
+.topnav{align-items:center}.topnav .sep{margin:0 4px;height:20px}
+.topnav .lang{border:0;background:var(--chip);height:40px;min-width:52px;padding:0 14px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600;transition:background .2s,color .2s}
+.topnav .lang:hover{background:var(--solid);color:var(--solid-ink)}
+.kick{white-space:nowrap}
 
 .panel{top:calc(26px + clamp(46px,7.2vw,118px) * 1.76 + 54px);left:24px;width:344px;padding:20px 22px 18px;max-height:calc(100vh - (26px + clamp(46px,7.2vw,118px) * 1.76 + 54px) - 112px);overflow:auto;scrollbar-width:none;transition:max-height .35s}
 .panel::-webkit-scrollbar{display:none}
@@ -159,6 +164,7 @@ body.stepping .hint,body.stepping .dock,body.stepping .panel{opacity:0;pointer-e
  .hero{top:16px;left:14px}.big{font-size:29px}.hero p{display:none}
  .topnav{top:12px;right:12px;left:auto;transform:none;padding:4px}
  .topnav button{height:34px;padding:0 12px;font-size:13px}
+ .topnav .sep{display:none}.topnav .lang{height:34px;min-width:0;padding:0 12px;font-size:13px}
  .panel{top:80px;left:12px;right:12px;width:auto;padding:16px 16px 14px;border-radius:22px;max-height:48vh}
  .fold{top:12px;right:12px}
  .kick{margin-bottom:6px}
@@ -191,6 +197,8 @@ body.stepping .hint,body.stepping .dock,body.stepping .panel{opacity:0;pointer-e
   <nav class="topnav glass seg" aria-label="頁面">
     <button data-page="show" aria-pressed="true">產品展示</button>
     <button data-page="steps" aria-pressed="false">實驗步驟</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="lang" id="langBtn" type="button" lang="en" aria-label="Switch to English">EN</button>
   </nav>
 
   <aside class="panel glass" id="panel">
@@ -265,6 +273,230 @@ body.stepping .hint,body.stepping .dock,body.stepping .panel{opacity:0;pointer-e
 {
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* ---------- language: 中文 (default) or English (?lang=en, or the EN button; remembered) ---------- */
+const LANG = (() => {
+  const q = (location.search.match(/[?&]lang=(en|zh)\b/) || [])[1];
+  try { if (q) localStorage.setItem('gyb-lang', q); return q || localStorage.getItem('gyb-lang') || 'zh'; } catch (e) { return q || 'zh'; }
+})();
+const EN = {
+"觸覺馬達（Grove，內建 DRV2605L 驅動）裝在插扣裡，扣進左右肩帶胸前的母扣「喀」一聲就固定，可以拆下來充電或清洗；外面只看得到一個黑色插扣和小指示燈。": "Each haptic motor (Grove, with a built-in DRV2605L driver) sits in a clip that snaps into a socket on the chest side of each shoulder strap with a click. It comes off for charging or washing; from outside you only see a black clip and a small indicator light. ",
+"觸覺馬達縫進左右肩帶的襯墊裡，外面只看得到一圈縫線和指示燈。": "The haptic motors are sewn into the padding of the left and right straps; from outside you only see a ring of stitching and an indicator light. ",
+"雷達模組": "Radar module",
+"固定在背包主隔層內、朝後那一面的中央，用毫米波量測身後來車的距離、速度與方向；毫米波可以穿過布料，也不受光線影響。原型目標：40 m 內穩定偵測。": "Fixed in the main compartment, centered on the rear-facing side. It uses millimeter waves to measure the distance, speed and direction of vehicles behind you; millimeter waves pass through fabric and are not affected by light. Prototype goal: stable detection within 40 m.",
+"觸覺馬達 ×2": "Haptic motors ×2",
+"卡在肩帶插扣裡": "Clipped into the straps",
+"兩顆經 I2C 多工器分左右；來車預計 4 秒內到達時輕震一次，2 秒內改為密集震動，第一版左右一起震。": "An I2C multiplexer addresses left and right separately. When a vehicle is due within 4 seconds they give one light pulse; within 2 seconds they switch to rapid pulses. In the first version both sides pulse together.",
+"主控板": "Controller board",
+"XIAO nRF52840＋多工器": "XIAO nRF52840 + multiplexer",
+"XIAO nRF52840 Sense 插在 Grove 底板上，旁邊是 I2C 多工器。讀取雷達資料，忽略遠離的目標與走路速度的行人，計算「距離 ÷ 接近速度＝還有幾秒會到」，再經多工器控制左右觸覺馬達，並用藍牙 BLE 把資料傳到手機。": "A XIAO nRF52840 Sense plugs into a Grove base board, next to an I2C multiplexer. It reads the radar, ignores targets moving away and pedestrians at walking speed, works out \"distance ÷ closing speed = seconds until it arrives\", drives the left and right haptic motors through the multiplexer, and sends the data to a phone over Bluetooth LE.",
+"行動電源": "Power bank",
+"5V・兩個 USB 輸出": "5 V · two USB outputs",
+"放在背包底部。一個 USB 口用 USB-C 線供電給 XIAO，另一個獨立供電給雷達（方案 B），雷達的電流不經過主控板。": "Sits at the bottom of the backpack. One USB port powers the XIAO over a USB-C cable; the other powers the radar on its own (option B), so the radar's current does not pass through the controller board.",
+"3D 元件載入失敗，請確認網路連線後重新整理。": "The 3D components failed to load. Check your connection and reload the page.",
+"這個瀏覽器無法顯示 3D（WebGL 未啟用）。": "This browser cannot show 3D (WebGL is turned off).",
+"點選零件，查看它在背包裡的位置與用途。": "Select a part to see where it sits in the backpack and what it does.",
+"GOT YOUR BACK・實作桌": "GOT YOUR BACK · WORKBENCH",
+"序列埠監控・XIAO nRF52840": "Serial monitor · XIAO nRF52840",
+"> 已連線，開始掃描 I2C…": "> Connected, scanning I2C…",
+"0x70　I2C 多工器": "0x70  I2C multiplexer",
+"CH0 → 0x5A　左肩觸覺馬達": "CH0 → 0x5A  left motor",
+"CH1 → 0x5A　右肩觸覺馬達": "CH1 → 0x5A  right motor",
+"雷達 UART 收到資料": "Radar UART data received",
+"> 左右馬達輪流震動…": "> Pulsing left, then right…",
+"> 等待 XIAO 連線…": "> Waiting for XIAO…",
+"卡在插扣裡": "Clipped in",
+"嵌入肩帶": "Sewn into strap",
+"在背包內・朝後": "Inside the bag · facing back",
+"觸覺馬達・左肩": "Haptic motor · left",
+"觸覺馬達・右肩": "Haptic motor · right",
+"XIAO＋多工器": "XIAO + multiplexer",
+"震動中": "Vibrating",
+"停止模擬": "Stop simulation",
+"模擬來車": "Simulate vehicle",
+"播放模擬來車": "Play vehicle simulation",
+"已提醒，來車經過": "Alerted · vehicle passed",
+"密集震動": "Rapid pulses",
+"輕震一次": "One light pulse",
+"偵測中": "Detecting",
+"雷達": "Radar",
+"架在腳架上・朝後": "On a tripod · facing back",
+"騎腳踏車的組員": "Teammate on a bike",
+"記錄者": "Recorder",
+"記下雷達讀數": "Logs the radar readings",
+"配戴者": "Wearer",
+"安全觀察者": "Safety spotter",
+"側拍・隨時喊停": "Films from the side · can call stop",
+"安全側": "Safe side",
+"往這邊靠": "Step this way",
+"5 m 停車線": "5 m stop line",
+"雷達排針": "Radar pins",
+"Grove 底板": "Grove base board",
+"XIAO 插在上面": "XIAO plugs in here",
+"XIAO 主控板": "XIAO controller",
+"RGB 燈": "RGB LED",
+"規律閃＝程式在跑": "Steady blink = code running",
+"I2C 多工器": "I2C multiplexer",
+"分開左右兩顆馬達": "Keeps the two motors apart",
+"觸覺馬達・左": "Haptic motor · L",
+"觸覺馬達・右": "Haptic motor · R",
+"兩個 USB 孔": "Two USB ports",
+"USB 電源轉接板": "USB power breakout",
+"給雷達 5V": "5 V for the radar",
+"筆電": "Laptop",
+"燒程式、看資料": "Flashes code, reads data",
+"Grove 線": "Grove cable",
+"底板 I2C → 多工器": "Base I2C → multiplexer",
+"Grove 轉杜邦線": "Grove-to-jumper cable",
+"接底板 UART 插座": "To the base UART port",
+"這條 VCC 不接": "Leave this VCC off",
+"包起來": "Tape it up",
+"共地": "Common ground",
+"GND 接在一起": "GNDs joined",
+"雷達的 5V": "Radar's 5 V",
+"從轉接板來": "From the breakout",
+"USB-C 線": "USB-C cable",
+"接電腦": "To the computer",
+"組裝接線": "Build & wire",
+"找人做實驗": "Run the tests",
+"裝進背包": "Pack it in",
+"這次執行": "This round",
+"暫緩": "On hold",
+"準備": "Prep",
+"把零件備齊、放上桌": "Get all the parts on the bench",
+"雷達、XIAO 主控板和 Grove 底板、I2C 多工器、兩顆觸覺馬達、行動電源、USB 電源轉接板，再加一台筆電燒程式。雷達要網購，其他零件在光華商場就買得到。": "Radar, XIAO controller and Grove base board, I2C multiplexer, two haptic motors, power bank, USB power breakout, plus a laptop to flash the code. The radar has to be ordered online; everything else is sold at Guang Hua Digital Plaza in Taipei.",
+"左右肩各一顆": "One per shoulder",
+"接線 1／3": "Wiring 1/3",
+"主控板接上兩顆震動馬達": "Connect the two vibration motors to the controller",
+"XIAO 插上 Grove 底板，用 Grove 線把底板的 I2C 插座接到多工器，多工器的 0 號、1 號插座再分別接左、右肩的觸覺馬達。Grove 線插上就接好，不用焊接。兩顆馬達的位址相同，所以要經過多工器分開。": "Plug the XIAO into the Grove base board and run a Grove cable from its I2C port to the multiplexer; the multiplexer's ports 0 and 1 go to the left and right haptic motors. Grove cables just plug in, no soldering. Both motors share one address, so the multiplexer keeps them apart.",
+"① XIAO 插上底板": "① XIAO onto the base",
+"② Grove 線": "② Grove cable",
+"③ 0 號 → 左肩馬達": "③ Port 0 → left motor",
+"④ 1 號 → 右肩馬達": "④ Port 1 → right motor",
+"接線 2／3": "Wiring 2/3",
+"接上雷達，另外給它 5V": "Connect the radar and give it its own 5 V",
+"用 Grove 轉杜邦線把雷達接到底板的 UART 插座，只接 TX、RX、GND，VCC 那條包起來不接。雷達另外從行動電源第 2 個 USB 孔、經轉接板拿 5V，兩邊的 GND 在轉接板接在一起（共地）。": "Use a Grove-to-jumper cable to connect the radar to the base board's UART port: only TX, RX and GND; tape up the VCC wire and leave it off. The radar takes 5 V from the power bank's second USB port through the breakout board, where the two GNDs are joined (common ground).",
+"另一個 USB 孔": "Second USB port",
+"經轉接板給雷達 5V": "5 V to the radar via breakout",
+"接線 3／3・上電檢查": "Wiring 3/3 · power-on check",
+"接上電腦，逐項確認都正常": "Connect the computer and check each item",
+"USB-C 接電腦燒錄程式。先看 XIAO 的 RGB 燈有沒有規律閃；再看電腦掃描結果，要找到多工器（0x70）和兩顆馬達（0x5A），雷達也要有資料；最後左右馬達輪流震一下，確認沒有接反。": "Connect USB-C to the computer and flash the code. First check that the XIAO's RGB LED blinks steadily; then the scan on the computer should find the multiplexer (0x70) and both motors (0x5A), and the radar should be sending data. Last, pulse the left and right motors in turn to make sure they are not swapped.",
+"左肩馬達": "Left motor",
+"右肩馬達": "Right motor",
+"電腦掃描": "Computer scan",
+"全部 OK": "All OK",
+"掃描中…": "Scanning…",
+"等待連線": "Waiting to connect",
+"分工與安全規則": "Roles and safety rules",
+"找 3 位組員，先講好分工和安全規則": "Find 3 teammates and agree on roles and safety rules",
+"階段一～二只需要組員：騎車者（戴安全帽）、記錄者、安全觀察者（拿停止旗）；做震動測試時，其中一人改當配戴者。開始前講好規則：騎車時速不超過 15 公里，看到舉旗就停車。": "Phases 1–2 need only teammates: a rider (in a helmet), a recorder and a safety spotter (holding a stop flag); for the vibration test one of them becomes the wearer. Agree on the rules first: ride no faster than 15 km/h, and stop as soon as the flag goes up.",
+"騎車者": "Rider",
+"戴安全帽・時速 ≤ 15 公里": "Helmet on · ≤ 15 km/h",
+"看到危險就舉旗": "Raises the flag at any danger",
+"震動測試時背原型": "Wears the prototype in the vibration test",
+"先架在腳架上": "On a tripod first",
+"階段一・雷達單機測試": "Phase 1 · Radar on its own",
+"腳踏車從後面騎近，看雷達量得準不準": "Ride up from behind and check the radar's readings",
+"雷達架在腳架上、朝後方。腳踏車從 60 m 外直線騎近，在 5 m 線前停下，記錄者在每個三角錐（每 10 m）記下雷達量到的距離和速度。之後再試從旁邊 1.5、3、5 m 經過，和有人走路靠近。": "The radar stands on a tripod, facing back. The bike rides straight in from 60 m and stops before the 5 m line, while the recorder notes the distance and speed the radar reads at each cone (every 10 m). Then try passing 1.5, 3 and 5 m to the side, and someone walking up.",
+"在 5 m 線前停下": "Stops before the 5 m line",
+"從旁邊 1.5 m 經過": "Passes 1.5 m to the side",
+"走路的組員": "Teammate on foot",
+"時速約 5 公里走近": "Walks up at about 5 km/h",
+"記下距離和速度": "Logs distance and speed",
+"階段一・邊走邊測": "Phase 1 · Walking test",
+"背著雷達走路，腳踏車從後面追上": "Walk with the radar while a bike comes up behind",
+"雷達先暫時放進背包，組員背著正常走路，腳踏車從後方追上。這一步只記錄、不提醒，用來找出「人在走路時」雷達量到的速度，之後才能把走路的行人過濾掉。": "Put the radar in the backpack for now. A teammate walks normally while the bike catches up from behind. This step only records, with no alerts, to find the speed the radar reads while its wearer walks, so walking pedestrians can be filtered out later.",
+"雷達暫放背包・只記錄": "Radar in the bag · recording only",
+"階段二・震動感知測試": "Phase 2 · Can you feel it?",
+"走路時，每一次震動都要感覺得到": "Every pulse must be felt while walking",
+"觸覺馬達先暫時固定在肩帶上，組員背著走路，分別穿 T 恤和外套，連續試 20 次震動。每一次都要立刻感覺得到才算通過；感覺不到就調整位置或強度再試。": "Fix the haptic motors to the straps for now. A teammate walks with the bag, once in a T-shirt and once in a jacket, for 20 pulses in a row. It passes only if every pulse is felt at once; if not, adjust the position or strength and try again.",
+"穿 T 恤": "T-shirt",
+"穿外套": "jacket",
+"組裝": "Assembly",
+"測試都通過，把零件裝進背包": "All tests passed: pack the parts into the backpack",
+"依序裝進背包：行動電源放底部，主控板和多工器放內袋，雷達固定在背包內、朝向身後；線沿著肩帶內側走到胸前，最後把觸覺馬達卡進肩帶的插扣。": "Pack in this order: power bank at the bottom, controller and multiplexer in the inner pocket, radar fixed inside the bag facing backwards. Run the wires along the inside of the straps to the chest, then clip the haptic motors into the strap sockets.",
+"完成": "Done",
+"背起來試一次：車快到了就震": "Put it on: it pulses when a vehicle is close",
+"裝好後的樣子。雷達一直看著身後，後方來車預計 4 秒內會到時，肩帶輕震一次；剩 2 秒時改成密集震動。按住畫面可以拖曳旋轉。": "The finished build. The radar keeps watching behind you: when a vehicle is due within 4 seconds, the straps give one light pulse; with 2 seconds left they switch to rapid pulses. Press and drag to rotate.",
+"之後・階段四 聽障受測者實驗": "Later · Phase 4: deaf and hard-of-hearing participants",
+"再找聽障受測者：有裝置和沒裝置，哪個比較早發現？": "With deaf and hard-of-hearing participants: who notices sooner, with or without the device?",
+"原型穩定後，透過聽障者協會邀請 6～8 位受測者，分別在「沒有裝置（A）」和「配戴裝置（B）」下走路，察覺來車就舉手並往安全側靠，比較哪一種比較早發現。這部分目前暫緩。": "Once the prototype is stable, invite 6–8 participants through an association for people with hearing loss. Each walks without the device (A) and wearing it (B), raises a hand and steps to the safe side on noticing a vehicle, and the two conditions are compared for who notices sooner. This part is on hold for now.",
+"聽障受測者": "Participant",
+"沒有裝置": "no device",
+"配戴裝置": "wearing the device",
+"・發現了": " · noticed",
+"側拍・隨時舉旗": "Films from the side · flag ready",
+"回到第一步": "Back to step 1",
+"下一步": "Next",
+"展開": "Show",
+"收合": "Hide"
+};
+const EN_STATIC = {
+"Got Your Back 背包 3D 模型，可拖曳旋轉與縮放": "Got Your Back backpack, 3D model: drag to rotate, scroll to zoom",
+"背後有我・聽障行人的後方來車提醒背包": "A rear-traffic alert backpack for deaf and hard-of-hearing pedestrians",
+"頁面": "Page",
+"產品展示": "Product",
+"實驗步驟": "Steps",
+"概念原型": "Concept prototype",
+"3D 組裝展示": "3D view",
+"背在身上的後方來車提醒": "A rear-traffic alert you wear on your back",
+"背包裡的 24GHz 雷達朝後偵測來車，算出「還有幾秒會到」，再讓肩帶上的震動器提醒：4 秒內輕震一次，2 秒內密集震動。": "A 24 GHz radar in the backpack faces backwards, detects approaching vehicles and works out how many seconds until they arrive. Vibration motors on the shoulder straps then alert you: one light pulse within 4 seconds, rapid pulses within 2 seconds.",
+"感測": "Sensing",
+"24GHz 毫米波雷達": "24 GHz mmWave radar",
+"範圍": "Range",
+"原型目標：40 m 內穩定偵測": "Prototype goal: stable detection within 40 m",
+"提醒": "Alerts",
+"4 秒輕震・2 秒密集震": "4 s light pulse · 2 s rapid pulses",
+"主控": "Controller",
+"XIAO nRF52840（藍牙 BLE）": "XIAO nRF52840 (Bluetooth LE)",
+"供電": "Power",
+"行動電源 5V": "5 V power bank",
+"震動器裝法": "Motor mount",
+"卡扣式": "Clip-in",
+"概念模型：零件與來車放大顯示，偵測範圍不按比例。": "Concept model: parts and vehicles are shown enlarged; the detection range is not to scale.",
+"示意": "Illustration",
+"秒後到達": "s to arrival",
+"距離": "",
+"m・接近速度": "m away · closing at",
+"4 秒・輕震": "4 s · light pulse",
+"2 秒・密集震": "2 s · rapid",
+"三個部分": "Three parts",
+"共 11 步": "of 11",
+"示意動畫：距離與人物比例不按實際比例。": "Illustrative animation: distances and people are not to scale.",
+"上一步": "Back",
+"展示控制": "Display controls",
+"顯示模式": "View mode",
+"外觀": "Exterior",
+"透視": "X-ray",
+"拆解": "Exploded",
+"偵測範圍": "Detection range",
+"視角": "Camera",
+"朝後面": "Rear",
+"側面": "Side",
+"貼背面": "Back",
+"重置": "Reset",
+"拖曳": "Drag",
+"旋轉・": "rotate ·",
+"滾輪／雙指": "Scroll / pinch",
+"縮放・": "zoom ·",
+"右鍵拖曳": "Right-drag",
+"平移・": "pan ·",
+"雙擊": "Double-click",
+"重置・點白色震動器可以試震": "reset · click a white motor to test it"
+};
+const L10n = zh => LANG === 'en' && EN[zh] != null ? EN[zh] : zh;
+if (LANG === 'en') {
+  document.documentElement.lang = 'en'; document.title = 'Got Your Back 3D Demo';
+  const tr = t => EN_STATIC[t] ?? EN[t];
+  const walk = document.createTreeWalker(document.getElementById('ui'), NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) {
+    const t = n.nodeValue.trim(); if (!t) continue; const e = tr(t);
+    if (e != null) n.nodeValue = n.nodeValue.replace(t, e);
+  }
+  for (const el of document.querySelectorAll('[aria-label]')) { const e = tr(el.getAttribute('aria-label')); if (e != null) el.setAttribute('aria-label', e); }
+  document.querySelector('#hud .lab span').textContent = "Simulated vehicle";
+  const lb = document.getElementById('langBtn'); lb.textContent = '中文'; lb.lang = 'zh-Hant'; lb.setAttribute('aria-label', '切換為中文');
+}
 const fail = (m) => { const e = $('#fail'); e.hidden = false; e.textContent = m; document.body.classList.remove('intro'); };
 document.addEventListener('selectstart', e => e.preventDefault());
 document.addEventListener('dragstart', e => e.preventDefault());
@@ -276,18 +508,18 @@ const ICON = {
   bank: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="4.5" width="10" height="7" rx="1.8"/><path d="M14 7v2M7.5 6.5 6 8.3h3L7.5 10"/></svg>'
 };
 const POD_TEXT = {
-  clip: '觸覺馬達（Grove，內建 DRV2605L 驅動）裝在插扣裡，扣進左右肩帶胸前的母扣「喀」一聲就固定，可以拆下來充電或清洗；外面只看得到一個黑色插扣和小指示燈。',
-  embed: '觸覺馬達縫進左右肩帶的襯墊裡，外面只看得到一圈縫線和指示燈。'
+  clip: L10n('觸覺馬達（Grove，內建 DRV2605L 驅動）裝在插扣裡，扣進左右肩帶胸前的母扣「喀」一聲就固定，可以拆下來充電或清洗；外面只看得到一個黑色插扣和小指示燈。'),
+  embed: L10n('觸覺馬達縫進左右肩帶的襯墊裡，外面只看得到一圈縫線和指示燈。')
 };
 const PARTS = {
-  radar: { t: '雷達模組', s: 'HLK-LD2451・24GHz', d: () => '固定在背包主隔層內、朝後那一面的中央，用毫米波量測身後來車的距離、速度與方向；毫米波可以穿過布料，也不受光線影響。原型目標：40 m 內穩定偵測。' },
-  pods:  { t: '觸覺馬達 ×2', s: '卡在肩帶插扣裡', d: () => POD_TEXT[podStyle] + '兩顆經 I2C 多工器分左右；來車預計 4 秒內到達時輕震一次，2 秒內改為密集震動，第一版左右一起震。' },
-  esp:   { t: '主控板', s: 'XIAO nRF52840＋多工器', d: () => 'XIAO nRF52840 Sense 插在 Grove 底板上，旁邊是 I2C 多工器。讀取雷達資料，忽略遠離的目標與走路速度的行人，計算「距離 ÷ 接近速度＝還有幾秒會到」，再經多工器控制左右觸覺馬達，並用藍牙 BLE 把資料傳到手機。' },
-  bank:  { t: '行動電源', s: '5V・兩個 USB 輸出', d: () => '放在背包底部。一個 USB 口用 USB-C 線供電給 XIAO，另一個獨立供電給雷達（方案 B），雷達的電流不經過主控板。' }
+  radar: { t: L10n('雷達模組'), s: 'HLK-LD2451・24GHz', d: () => L10n('固定在背包主隔層內、朝後那一面的中央，用毫米波量測身後來車的距離、速度與方向；毫米波可以穿過布料，也不受光線影響。原型目標：40 m 內穩定偵測。') },
+  pods:  { t: L10n('觸覺馬達 ×2'), s: L10n('卡在肩帶插扣裡'), d: () => POD_TEXT[podStyle] + L10n('兩顆經 I2C 多工器分左右；來車預計 4 秒內到達時輕震一次，2 秒內改為密集震動，第一版左右一起震。') },
+  esp:   { t: L10n('主控板'), s: L10n('XIAO nRF52840＋多工器'), d: () => L10n('XIAO nRF52840 Sense 插在 Grove 底板上，旁邊是 I2C 多工器。讀取雷達資料，忽略遠離的目標與走路速度的行人，計算「距離 ÷ 接近速度＝還有幾秒會到」，再經多工器控制左右觸覺馬達，並用藍牙 BLE 把資料傳到手機。') },
+  bank:  { t: L10n('行動電源'), s: L10n('5V・兩個 USB 輸出'), d: () => L10n('放在背包底部。一個 USB 口用 USB-C 線供電給 XIAO，另一個獨立供電給雷達（方案 B），雷達的電流不經過主控板。') }
 };
 let podStyle = 'clip';
 
-if (!window.THREE) fail('3D 元件載入失敗，請確認網路連線後重新整理。');
+if (!window.THREE) fail(L10n('3D 元件載入失敗，請確認網路連線後重新整理。'));
 else init();
 
 function init() {
@@ -296,7 +528,7 @@ function init() {
   const canvas = $('#c');
   let renderer;
   try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
-  catch (e) { fail('這個瀏覽器無法顯示 3D（WebGL 未啟用）。'); return; }
+  catch (e) { fail(L10n('這個瀏覽器無法顯示 3D（WebGL 未啟用）。')); return; }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -1145,7 +1377,7 @@ function init() {
     for (let x = 16; x < W2; x += 32) { const major = (x - 16) % 160 === 0; g.fillStyle = major ? 'rgba(255,255,255,.17)' : 'rgba(255,255,255,.07)'; g.fillRect(x, 16, major ? 2 : 1, H2 - 32); }
     for (let y = 16; y < H2; y += 32) { const major = (y - 16) % 160 === 0; g.fillStyle = major ? 'rgba(255,255,255,.17)' : 'rgba(255,255,255,.07)'; g.fillRect(16, y, W2 - 32, major ? 2 : 1); }
     g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 3; g.strokeRect(14, 14, W2 - 28, H2 - 28);
-    g.fillStyle = 'rgba(255,255,255,.28)'; g.font = '600 22px ' + FONT; g.fillText('GOT YOUR BACK・實作桌', 40, H2 - 34);
+    g.fillStyle = 'rgba(255,255,255,.28)'; g.font = '600 22px ' + FONT; g.fillText(L10n('GOT YOUR BACK・實作桌'), 40, H2 - 34);
     const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = aniso; return t;
   }
   const tableMat = mStd({ color: 0x252321, roughness: 0.5 });
@@ -1227,7 +1459,7 @@ function init() {
   function drawScreen(lines) {
     const g = sg; g.fillStyle = '#0d0d0e'; g.fillRect(0, 0, 768, 480);
     g.fillStyle = '#1c1c1e'; g.fillRect(0, 0, 768, 56); g.textAlign = 'left';
-    g.fillStyle = '#a5a5a2'; g.font = '500 24px ' + FONT; g.fillText('序列埠監控・XIAO nRF52840', 26, 37);
+    g.fillStyle = '#a5a5a2'; g.font = '500 24px ' + FONT; g.fillText(L10n('序列埠監控・XIAO nRF52840'), 26, 37);
     lines.forEach((ln, i) => {
       const y = 112 + i * 58; g.textAlign = 'left'; g.font = (ln.b ? '600 ' : '400 ') + '28px ' + FONT; g.fillStyle = ln.c || '#ecece9'; g.fillText(ln.t, 30, y);
       if (ln.ok) { g.textAlign = 'right'; g.font = '700 26px ' + FONT; g.fillStyle = '#ffffff'; g.fillText('OK ✓', 738, y); }
@@ -1235,14 +1467,14 @@ function init() {
     scrTex.needsUpdate = true;
   }
   const SCREEN = [
-    { t: '> 已連線，開始掃描 I2C…', c: '#a5a5a2' },
-    { t: '0x70　I2C 多工器', ok: 1 },
-    { t: 'CH0 → 0x5A　左肩觸覺馬達', ok: 1 },
-    { t: 'CH1 → 0x5A　右肩觸覺馬達', ok: 1 },
-    { t: '雷達 UART 收到資料', ok: 1 },
-    { t: '> 左右馬達輪流震動…', c: '#a5a5a2' }
+    { t: L10n('> 已連線，開始掃描 I2C…'), c: '#a5a5a2' },
+    { t: L10n('0x70　I2C 多工器'), ok: 1 },
+    { t: L10n('CH0 → 0x5A　左肩觸覺馬達'), ok: 1 },
+    { t: L10n('CH1 → 0x5A　右肩觸覺馬達'), ok: 1 },
+    { t: L10n('雷達 UART 收到資料'), ok: 1 },
+    { t: L10n('> 左右馬達輪流震動…'), c: '#a5a5a2' }
   ];
-  drawScreen([{ t: '> 等待 XIAO 連線…', c: '#77776f' }]);
+  drawScreen([{ t: L10n('> 等待 XIAO 連線…'), c: '#77776f' }]);
 
   // cables that draw themselves in
   const bCables = [];
@@ -1400,7 +1632,7 @@ function init() {
     podStyle = s; anim.style = 0;
     $$('[data-style]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.style === s)));
     if (selected === 'pods') $('#detail').textContent = PARTS.pods.d();
-    podLabels.forEach(l => { l.base = s === 'clip' ? '卡在插扣裡' : '嵌入肩帶'; l.sub.textContent = l.base; });
+    podLabels.forEach(l => { l.base = s === 'clip' ? L10n('卡在插扣裡') : L10n('嵌入肩帶'); l.sub.textContent = l.base; });
   }
 
   const partsEl = $('#parts');
@@ -1413,7 +1645,7 @@ function init() {
   function select(k, move = true) {
     selected = k;
     $$('.part').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.part === k)));
-    $('#detail').textContent = k ? PARTS[k].d() : '點選零件，查看它在背包裡的位置與用途。';
+    $('#detail').textContent = k ? PARTS[k].d() : L10n('點選零件，查看它在背包裡的位置與用途。');
     labels.forEach(l => l.el.classList.toggle('sel', !!k && l.part === k));
     if (!k || !move) return;
     if (page === 'steps') setPage('show');
@@ -1434,10 +1666,10 @@ function init() {
   const radarAnchor = new T.Object3D(); radarAnchor.position.set(0, 0.07, 0.01); radar.add(radarAnchor);
   const espAnchor = new T.Object3D(); espAnchor.position.set(-0.04, 0.13, 0); esp.add(espAnchor);
   const bankAnchor = new T.Object3D(); bankAnchor.position.set(0.0, 0.05, 0); bank.add(bankAnchor);
-  addLabel(radarAnchor, 'radar', '雷達模組', '在背包內・朝後', { internal: true, kind: 'radar' });
-  const podLabels = units.map(u => addLabel(u.anchor, 'pods', u.side < 0 ? '觸覺馬達・左肩' : '觸覺馬達・右肩', '卡在插扣裡'));
-  addLabel(espAnchor, 'esp', '主控板', 'XIAO＋多工器', { internal: true });
-  addLabel(bankAnchor, 'bank', '行動電源', '5V', { internal: true });
+  addLabel(radarAnchor, 'radar', L10n('雷達模組'), L10n('在背包內・朝後'), { internal: true, kind: 'radar' });
+  const podLabels = units.map(u => addLabel(u.anchor, 'pods', u.side < 0 ? L10n('觸覺馬達・左肩') : L10n('觸覺馬達・右肩'), L10n('卡在插扣裡')));
+  addLabel(espAnchor, 'esp', L10n('主控板'), L10n('XIAO＋多工器'), { internal: true });
+  addLabel(bankAnchor, 'bank', L10n('行動電源'), '5V', { internal: true });
   rangeAnchors.forEach(a => addLabel(a.an, null, a.text, null, { ring: true, kind: 'range' }));
 
   const tmp = new V3(), camPos = new V3();
@@ -1471,7 +1703,7 @@ function init() {
   /* ---------- vibration ---------- */
   function pulse() {
     for (const u of units) { const r = u.ripples.find(r => r.userData.age > 0.75) || u.ripples[0]; r.userData.age = 0; u.shake = 0.22; u.glow = 1; }
-    podLabels.forEach(l => { l.el.classList.add('buzz'); l.sub.textContent = '震動中'; clearTimeout(l.t); l.t = setTimeout(() => { l.el.classList.remove('buzz'); l.sub.textContent = l.base; }, 380); });
+    podLabels.forEach(l => { l.el.classList.add('buzz'); l.sub.textContent = L10n('震動中'); clearTimeout(l.t); l.t = setTimeout(() => { l.el.classList.remove('buzz'); l.sub.textContent = l.base; }, 380); });
   }
 
   /* ---------- simulation ---------- */
@@ -1484,11 +1716,11 @@ function init() {
     if (mode === 'explode') setMode('xray');
     if (page === 'steps') { for (const k in vis) vis[k].tgt = 1; }
     setCone(true); goView('cone', 3); car.visible = true; hud.hidden = false; document.body.classList.add('simming');
-    $('#simBtn span').textContent = '停止模擬'; const sb = $('#stepSim'); if (sb) sb.textContent = '停止模擬';
+    $('#simBtn span').textContent = L10n('停止模擬'); const sb = $('#stepSim'); if (sb) sb.textContent = L10n('停止模擬');
   }
   function stopSim() {
     sim.on = false; car.visible = false; hud.hidden = true; document.body.classList.remove('simming');
-    $('#simBtn span').textContent = '模擬來車'; const sb = $('#stepSim'); if (sb) sb.textContent = '播放模擬來車';
+    $('#simBtn span').textContent = L10n('模擬來車'); const sb = $('#stepSim'); if (sb) sb.textContent = L10n('播放模擬來車');
   }
   function updateSim(dt) {
     if (!sim.on) return;
@@ -1503,15 +1735,15 @@ function init() {
     $('#barF').style.width = (Math.min(1, Math.max(0, 1 - tta / 6)) * 100).toFixed(1) + '%';
     const st = $('#state'), stT = $('#stateT');
     if (d <= END) {
-      sim.done += dt; stT.textContent = '已提醒，來車經過'; st.classList.remove('on');
+      sim.done += dt; stT.textContent = L10n('已提醒，來車經過'); st.classList.remove('on');
       if (sim.done > 1.6) stopSim();
     } else if (tta <= 2) {
-      stT.textContent = '密集震動'; st.classList.add('on');
+      stT.textContent = L10n('密集震動'); st.classList.add('on');
       if (sim.t - sim.last > 0.17) { pulse(); sim.last = sim.t; }
     } else if (tta <= 4) {
       if (!sim.light) { sim.light = true; pulse(); }
-      stT.textContent = '輕震一次'; st.classList.add('on');
-    } else { stT.textContent = '偵測中'; st.classList.remove('on'); }
+      stT.textContent = L10n('輕震一次'); st.classList.add('on');
+    } else { stT.textContent = L10n('偵測中'); st.classList.remove('on'); }
   }
 
   /* ---------- experiment steps ---------- */
@@ -1528,13 +1760,13 @@ function init() {
   const setLab = (l, title, sub) => { l.el.querySelector('b').textContent = title; if (l.sub && sub != null) l.sub.textContent = sub; };
   const triAnchor = new T.Object3D(); triAnchor.position.set(0, 0.1, 0); triRadar.add(triAnchor);
   const LB = {
-    radar: fl(triAnchor, 'radar', '雷達', '架在腳架上・朝後'),
-    bike: fl(B.R.top3, 'bike', '騎腳踏車的組員', '60 m'),
-    rec: fl(REC.top3, 'rec', '記錄者', '記下雷達讀數'),
-    w: fl(W.top3, 'w', '配戴者', '・'),
-    spot: fl(SPOT.top3, 'spot', '安全觀察者', '側拍・隨時喊停'),
-    safe: fl(safeAnchor, 'safe', '安全側', '往這邊靠'),
-    stop: fl(stopAnchor, 'stop', '5 m 停車線', null, true)
+    radar: fl(triAnchor, 'radar', L10n('雷達'), L10n('架在腳架上・朝後')),
+    bike: fl(B.R.top3, 'bike', L10n('騎腳踏車的組員'), '60 m'),
+    rec: fl(REC.top3, 'rec', L10n('記錄者'), L10n('記下雷達讀數')),
+    w: fl(W.top3, 'w', L10n('配戴者'), '・'),
+    spot: fl(SPOT.top3, 'spot', L10n('安全觀察者'), L10n('側拍・隨時喊停')),
+    safe: fl(safeAnchor, 'safe', L10n('安全側'), L10n('往這邊靠')),
+    stop: fl(stopAnchor, 'stop', L10n('5 m 停車線'), null, true)
   };
   markAnchors.forEach(([an, m]) => fl(an, 'marks', m + ' m', null, true));
   const keys = (...k) => { fieldKeys.clear(); k.forEach(x => fieldKeys.add(x)); };
@@ -1561,12 +1793,12 @@ function init() {
   // workbench labels
   const bl = (key, title, sub, ring) => fl(BAN[key], 'b_' + key, title, sub, ring);
   const LBB = {
-    radar: bl('radar', '雷達', 'HLK-LD2451'), pins: bl('pins', '雷達排針', 'VCC・GND・TX・RX'), base: bl('base', 'Grove 底板', 'XIAO 插在上面'),
-    xiao: bl('xiao', 'XIAO 主控板', 'nRF52840 Sense'), led: bl('led', 'RGB 燈', '規律閃＝程式在跑'), mux: bl('mux', 'I2C 多工器', '分開左右兩顆馬達'),
-    hapL: bl('hapL', '觸覺馬達・左', 'Grove Haptic'), hapR: bl('hapR', '觸覺馬達・右', 'Grove Haptic'), bank: bl('bank', '行動電源', '兩個 USB 孔'),
-    brk: bl('brk', 'USB 電源轉接板', '給雷達 5V'), pc: bl('pc', '筆電', '燒程式、看資料'), c1: bl('c1', 'Grove 線', '底板 I2C → 多工器'),
-    uart: bl('uart', 'Grove 轉杜邦線', '接底板 UART 插座'), vcc: bl('vcc', '這條 VCC 不接', '包起來'), gnd: bl('gnd', '共地', 'GND 接在一起'),
-    v5: bl('v5', '雷達的 5V', '從轉接板來'), usb: bl('usb', 'USB-C 線', '接電腦')
+    radar: bl('radar', L10n('雷達'), 'HLK-LD2451'), pins: bl('pins', L10n('雷達排針'), 'VCC・GND・TX・RX'), base: bl('base', L10n('Grove 底板'), L10n('XIAO 插在上面')),
+    xiao: bl('xiao', L10n('XIAO 主控板'), 'nRF52840 Sense'), led: bl('led', L10n('RGB 燈'), L10n('規律閃＝程式在跑')), mux: bl('mux', L10n('I2C 多工器'), L10n('分開左右兩顆馬達')),
+    hapL: bl('hapL', L10n('觸覺馬達・左'), 'Grove Haptic'), hapR: bl('hapR', L10n('觸覺馬達・右'), 'Grove Haptic'), bank: bl('bank', L10n('行動電源'), L10n('兩個 USB 孔')),
+    brk: bl('brk', L10n('USB 電源轉接板'), L10n('給雷達 5V')), pc: bl('pc', L10n('筆電'), L10n('燒程式、看資料')), c1: bl('c1', L10n('Grove 線'), L10n('底板 I2C → 多工器')),
+    uart: bl('uart', L10n('Grove 轉杜邦線'), L10n('接底板 UART 插座')), vcc: bl('vcc', L10n('這條 VCC 不接'), L10n('包起來')), gnd: bl('gnd', L10n('共地'), L10n('GND 接在一起')),
+    v5: bl('v5', L10n('雷達的 5V'), L10n('從轉接板來')), usb: bl('usb', L10n('USB-C 線'), L10n('接電腦'))
   };
   const bkeys = (...k) => keys(...k.map(x => 'b_' + x));
   const BV = {
@@ -1592,90 +1824,90 @@ function init() {
     for (const r of bRings) { const a = (r.userData.age += dt), k = Math.min(1, a / 0.7); r.scale.setScalar(1 + k * 2.4); r.material.opacity = a < 0.7 ? 0.95 * (1 - k) : 0; }
     xLedMat.color.setHex(si === 3 && t > 1.6 && (t % 1) < 0.2 ? 0xffffff : 0x2a2a2a);
     const n = si === 3 ? [1.6, 2.4, 3.1, 3.8, 4.5, 5.1].filter(x => t > x).length : 0;
-    if (S.scr !== n) { S.scr = n; drawScreen(n ? SCREEN.slice(0, n) : [{ t: '> 等待 XIAO 連線…', c: '#77776f' }]); }
+    if (S.scr !== n) { S.scr = n; drawScreen(n ? SCREEN.slice(0, n) : [{ t: L10n('> 等待 XIAO 連線…'), c: '#77776f' }]); }
   }
 
-  const CHAPS = ['組裝接線', '找人做實驗', '裝進背包'];
+  const CHAPS = [L10n('組裝接線'), L10n('找人做實驗'), L10n('裝進背包')];
   const STEPS = [
     /* ---- 1 組裝接線 ---- */
-    { ch: 0, tag: '這次執行', st: '準備', t: '把零件備齊、放上桌',
-      d: '雷達、XIAO 主控板和 Grove 底板、I2C 多工器、兩顆觸覺馬達、行動電源、USB 電源轉接板，再加一台筆電燒程式。雷達要網購，其他零件在光華商場就買得到。',
+    { ch: 0, tag: L10n('這次執行'), st: L10n('準備'), t: L10n('把零件備齊、放上桌'),
+      d: L10n('雷達、XIAO 主控板和 Grove 底板、I2C 多工器、兩顆觸覺馬達、行動電源、USB 電源轉接板，再加一台筆電燒程式。雷達要網購，其他零件在光華商場就買得到。'),
       bench: true, view: 'over',
-      anim(t, dt) { benchAnim(0, t, dt); setLab(LBB.hapL, '觸覺馬達 ×2', '左右肩各一顆');
+      anim(t, dt) { benchAnim(0, t, dt); setLab(LBB.hapL, L10n('觸覺馬達 ×2'), L10n('左右肩各一顆'));
         bkeys('radar', 'base', 'xiao', 'mux', 'hapL', 'bank', 'brk', 'pc'); } },
-    { ch: 0, tag: '這次執行', st: '接線 1／3', t: '主控板接上兩顆震動馬達',
-      d: 'XIAO 插上 Grove 底板，用 Grove 線把底板的 I2C 插座接到多工器，多工器的 0 號、1 號插座再分別接左、右肩的觸覺馬達。Grove 線插上就接好，不用焊接。兩顆馬達的位址相同，所以要經過多工器分開。',
+    { ch: 0, tag: L10n('這次執行'), st: L10n('接線 1／3'), t: L10n('主控板接上兩顆震動馬達'),
+      d: L10n('XIAO 插上 Grove 底板，用 Grove 線把底板的 I2C 插座接到多工器，多工器的 0 號、1 號插座再分別接左、右肩的觸覺馬達。Grove 線插上就接好，不用焊接。兩顆馬達的位址相同，所以要經過多工器分開。'),
       bench: true, view: 'i2c',
       anim(t, dt) { benchAnim(1, t, dt);
-        setLab(LBB.xiao, '① XIAO 插上底板', 'nRF52840 Sense'); setLab(LBB.c1, '② Grove 線', '底板 I2C → 多工器');
-        setLab(LBB.hapL, '③ 0 號 → 左肩馬達', 'CH0'); setLab(LBB.hapR, '④ 1 號 → 右肩馬達', 'CH1');
+        setLab(LBB.xiao, L10n('① XIAO 插上底板'), 'nRF52840 Sense'); setLab(LBB.c1, L10n('② Grove 線'), L10n('底板 I2C → 多工器'));
+        setLab(LBB.hapL, L10n('③ 0 號 → 左肩馬達'), 'CH0'); setLab(LBB.hapR, L10n('④ 1 號 → 右肩馬達'), 'CH1');
         const k = ['xiao']; if (t > 1.3) k.push('c1'); if (t > 2.5) k.push('hapL'); if (t > 3.4) k.push('hapR'); bkeys(...k); } },
-    { ch: 0, tag: '這次執行', st: '接線 2／3', t: '接上雷達，另外給它 5V',
-      d: '用 Grove 轉杜邦線把雷達接到底板的 UART 插座，只接 TX、RX、GND，VCC 那條包起來不接。雷達另外從行動電源第 2 個 USB 孔、經轉接板拿 5V，兩邊的 GND 在轉接板接在一起（共地）。',
+    { ch: 0, tag: L10n('這次執行'), st: L10n('接線 2／3'), t: L10n('接上雷達，另外給它 5V'),
+      d: L10n('用 Grove 轉杜邦線把雷達接到底板的 UART 插座，只接 TX、RX、GND，VCC 那條包起來不接。雷達另外從行動電源第 2 個 USB 孔、經轉接板拿 5V，兩邊的 GND 在轉接板接在一起（共地）。'),
       bench: true, view: 'radar',
       anim(t, dt) { benchAnim(2, t, dt);
-        setLab(LBB.pins, '雷達排針', 'VCC・GND・TX・RX'); setLab(LBB.brk, '另一個 USB 孔', '經轉接板給雷達 5V');
+        setLab(LBB.pins, L10n('雷達排針'), 'VCC・GND・TX・RX'); setLab(LBB.brk, L10n('另一個 USB 孔'), L10n('經轉接板給雷達 5V'));
         const k = ['pins']; if (t > 0.8) k.push('uart'); if (t > 1.7) k.push('vcc'); if (t > 2.9) k.push('brk'); if (t > 3.9) k.push('v5'); if (t > 4.3) k.push('gnd'); bkeys(...k); } },
-    { ch: 0, tag: '這次執行', st: '接線 3／3・上電檢查', t: '接上電腦，逐項確認都正常',
-      d: 'USB-C 接電腦燒錄程式。先看 XIAO 的 RGB 燈有沒有規律閃；再看電腦掃描結果，要找到多工器（0x70）和兩顆馬達（0x5A），雷達也要有資料；最後左右馬達輪流震一下，確認沒有接反。',
+    { ch: 0, tag: L10n('這次執行'), st: L10n('接線 3／3・上電檢查'), t: L10n('接上電腦，逐項確認都正常'),
+      d: L10n('USB-C 接電腦燒錄程式。先看 XIAO 的 RGB 燈有沒有規律閃；再看電腦掃描結果，要找到多工器（0x70）和兩顆馬達（0x5A），雷達也要有資料；最後左右馬達輪流震一下，確認沒有接反。'),
       bench: true, view: 'check',
       anim(t, dt) { benchAnim(3, t, dt);
         if (t > 5.4) { const i = Math.floor((t - 5.4) / 1.1); if (i !== S.lastI) { S.lastI = i; benchBuzz(i % 2); S.side = i % 2; S.bt = t; } }
         const buzzing = t > 5.4 && t - S.bt < 0.6;
-        setLab(LBB.hapL, '左肩馬達', buzzing && S.side === 0 ? '震動中' : 'CH0'); setLab(LBB.hapR, '右肩馬達', buzzing && S.side === 1 ? '震動中' : 'CH1');
-        setLab(LBB.pc, '電腦掃描', t > 4.5 ? '全部 OK' : t > 1.6 ? '掃描中…' : '等待連線');
+        setLab(LBB.hapL, L10n('左肩馬達'), buzzing && S.side === 0 ? L10n('震動中') : 'CH0'); setLab(LBB.hapR, L10n('右肩馬達'), buzzing && S.side === 1 ? L10n('震動中') : 'CH1');
+        setLab(LBB.pc, L10n('電腦掃描'), t > 4.5 ? L10n('全部 OK') : t > 1.6 ? L10n('掃描中…') : L10n('等待連線'));
         const k = ['usb']; if (t > 1.6) k.push('led', 'pc'); if (t > 5.4) k.push('hapL', 'hapR'); bkeys(...k); } },
 
     /* ---- 2 找人做實驗 ---- */
-    { ch: 1, tag: '這次執行', st: '分工與安全規則', t: '找 3 位組員，先講好分工和安全規則',
-      d: '階段一～二只需要組員：騎車者（戴安全帽）、記錄者、安全觀察者（拿停止旗）；做震動測試時，其中一人改當配戴者。開始前講好規則：騎車時速不超過 15 公里，看到舉旗就停車。',
+    { ch: 1, tag: L10n('這次執行'), st: L10n('分工與安全規則'), t: L10n('找 3 位組員，先講好分工和安全規則'),
+      d: L10n('階段一～二只需要組員：騎車者（戴安全帽）、記錄者、安全觀察者（拿停止旗）；做震動測試時，其中一人改當配戴者。開始前講好規則：騎車時速不超過 15 公里，看到舉旗就停車。'),
       field: true, view: 'crew', actors: ['TRI', 'B', 'W', 'REC', 'SPOT', 'MARKS'], cone: null,
       anim(t) { rideTo(-0.55, 2.4); W.g.position.set(-0.75, 0, 0.35); W.bag.visible = false;
         SPOT.armL.rotation.x = 2.5 + Math.sin(t * 4) * 0.35;
-        setLab(LB.bike, '騎車者', '戴安全帽・時速 ≤ 15 公里'); setLab(LB.rec, '記錄者', '記下雷達讀數'); setLab(LB.spot, '安全觀察者', '看到危險就舉旗');
-        setLab(LB.w, '配戴者', '震動測試時背原型'); setLab(LB.radar, '雷達', '先架在腳架上');
+        setLab(LB.bike, L10n('騎車者'), L10n('戴安全帽・時速 ≤ 15 公里')); setLab(LB.rec, L10n('記錄者'), L10n('記下雷達讀數')); setLab(LB.spot, L10n('安全觀察者'), L10n('看到危險就舉旗'));
+        setLab(LB.w, L10n('配戴者'), L10n('震動測試時背原型')); setLab(LB.radar, L10n('雷達'), L10n('先架在腳架上'));
         keys('bike', 'rec', 'spot', 'w', 'radar'); } },
-    { ch: 1, tag: '這次執行', st: '階段一・雷達單機測試', t: '腳踏車從後面騎近，看雷達量得準不準',
-      d: '雷達架在腳架上、朝後方。腳踏車從 60 m 外直線騎近，在 5 m 線前停下，記錄者在每個三角錐（每 10 m）記下雷達量到的距離和速度。之後再試從旁邊 1.5、3、5 m 經過，和有人走路靠近。',
+    { ch: 1, tag: L10n('這次執行'), st: L10n('階段一・雷達單機測試'), t: L10n('腳踏車從後面騎近，看雷達量得準不準'),
+      d: L10n('雷達架在腳架上、朝後方。腳踏車從 60 m 外直線騎近，在 5 m 線前停下，記錄者在每個三角錐（每 10 m）記下雷達量到的距離和速度。之後再試從旁邊 1.5、3、5 m 經過，和有人走路靠近。'),
       field: true, view: 'long', actors: ['TRI', 'B', 'W', 'REC', 'MARKS'], cone: 'tri',
       anim(t) { const k = Math.floor(t / 11) % 3, u = t % 11;
         if (k === 0) { W.g.visible = false; B.g.visible = true; const d = u < 7 ? 60 - 55 * (1 - (1 - u / 7) ** 2) : 5; rideTo(0, d * MPU);
-          setLab(LB.bike, '騎車者', u < 7 ? `直線騎近・${Math.round(d)} m` : '在 5 m 線前停下'); keys('radar', 'bike', 'rec', 'marks', 'stop'); }
+          setLab(LB.bike, L10n('騎車者'), u < 7 ? (LANG === 'en' ? `Riding straight in · ${Math.round(d)} m` : `直線騎近・${Math.round(d)} m`) : L10n('在 5 m 線前停下')); keys('radar', 'bike', 'rec', 'marks', 'stop'); }
         else if (k === 1) { W.g.visible = false; B.g.visible = true; rideTo(-1.5 * LAT, 12 - 14.5 * Math.min(1, u / 10));
-          setLab(LB.bike, '騎車者', '從旁邊 1.5 m 經過'); keys('radar', 'bike', 'rec', 'marks'); }
+          setLab(LB.bike, L10n('騎車者'), L10n('從旁邊 1.5 m 經過')); keys('radar', 'bike', 'rec', 'marks'); }
         else { B.g.visible = false; W.g.visible = true; W.bag.visible = false; W.g.position.set(0, 0, 6 - 4.6 * Math.min(1, u / 10)); walkPose(W, t * 6);
-          setLab(LB.w, '走路的組員', '時速約 5 公里走近'); keys('radar', 'w', 'rec', 'marks'); }
-        setLab(LB.radar, '雷達', '架在腳架上・朝後'); setLab(LB.rec, '記錄者', '記下距離和速度'); } },
-    { ch: 1, tag: '這次執行', st: '階段一・邊走邊測', t: '背著雷達走路，腳踏車從後面追上',
-      d: '雷達先暫時放進背包，組員背著正常走路，腳踏車從後方追上。這一步只記錄、不提醒，用來找出「人在走路時」雷達量到的速度，之後才能把走路的行人過濾掉。',
+          setLab(LB.w, L10n('走路的組員'), L10n('時速約 5 公里走近')); keys('radar', 'w', 'rec', 'marks'); }
+        setLab(LB.radar, L10n('雷達'), L10n('架在腳架上・朝後')); setLab(LB.rec, L10n('記錄者'), L10n('記下距離和速度')); } },
+    { ch: 1, tag: L10n('這次執行'), st: L10n('階段一・邊走邊測'), t: L10n('背著雷達走路，腳踏車從後面追上'),
+      d: L10n('雷達先暫時放進背包，組員背著正常走路，腳踏車從後方追上。這一步只記錄、不提醒，用來找出「人在走路時」雷達量到的速度，之後才能把走路的行人過濾掉。'),
       field: true, view: 'mid', actors: ['W', 'B', 'MARKS'], cone: 'bag',
       anim(t) { const u = t % 11, zw = 1.4 - 2.8 * (u / 11); W.g.position.set(0, 0, zw); walkPose(W, t * 6);
         const a = approach(u, -0.6, zw);
-        setLab(LB.w, '配戴者', '雷達暫放背包・只記錄'); setLab(LB.bike, '騎車者', `相距 ${Math.round(a.dist)} m`); keys('w', 'bike', 'marks'); } },
-    { ch: 1, tag: '這次執行', st: '階段二・震動感知測試', t: '走路時，每一次震動都要感覺得到',
-      d: '觸覺馬達先暫時固定在肩帶上，組員背著走路，分別穿 T 恤和外套，連續試 20 次震動。每一次都要立刻感覺得到才算通過；感覺不到就調整位置或強度再試。',
+        setLab(LB.w, L10n('配戴者'), L10n('雷達暫放背包・只記錄')); setLab(LB.bike, L10n('騎車者'), (LANG === 'en' ? `${Math.round(a.dist)} m apart` : `相距 ${Math.round(a.dist)} m`)); keys('w', 'bike', 'marks'); } },
+    { ch: 1, tag: L10n('這次執行'), st: L10n('階段二・震動感知測試'), t: L10n('走路時，每一次震動都要感覺得到'),
+      d: L10n('觸覺馬達先暫時固定在肩帶上，組員背著走路，分別穿 T 恤和外套，連續試 20 次震動。每一次都要立刻感覺得到才算通過；感覺不到就調整位置或強度再試。'),
       field: true, view: 'chest', actors: ['W'], cone: null,
       anim(t) { const u = t % 20, n = Math.floor(u) + 1; W.g.position.set(0, 0, 0); walkPose(W, t * 6, 0.35);
         if (Math.floor(t) !== S.lastI) { S.lastI = Math.floor(t); fieldPulse('B'); }
         W.setCoat(n > 10);
-        setLab(LB.w, '配戴者', `第 ${n}／20 次・${n <= 10 ? '穿 T 恤' : '穿外套'}`); keys('w'); } },
+        setLab(LB.w, L10n('配戴者'), (LANG === 'en' ? `Pulse ${n}/20 · ${n <= 10 ? 'T-shirt' : 'jacket'}` : `第 ${n}／20 次・${n <= 10 ? '穿 T 恤' : '穿外套'}`)); keys('w'); } },
 
     /* ---- 3 裝進背包 ---- */
-    { ch: 2, tag: '這次執行', st: '組裝', t: '測試都通過，把零件裝進背包',
-      d: '依序裝進背包：行動電源放底部，主控板和多工器放內袋，雷達固定在背包內、朝向身後；線沿著肩帶內側走到胸前，最後把觸覺馬達卡進肩帶的插扣。',
+    { ch: 2, tag: L10n('這次執行'), st: L10n('組裝'), t: L10n('測試都通過，把零件裝進背包'),
+      d: L10n('依序裝進背包：行動電源放底部，主控板和多工器放內袋，雷達固定在背包內、朝向身後；線沿著肩帶內側走到胸前，最後把觸覺馬達卡進肩帶的插扣。'),
       prod: true, mode: 'xray', view: { th: 2.05, ph: 1.16, r: 3.15, t: [0, -0.02, -0.06] },
       enter() { for (const k in vis) { vis[k].cur = 0; vis[k].tgt = 0; } },
       anim(t) { const u = t % 10, on = a => (u > a && u < 9.2) ? 1 : 0;
         vis.bank.tgt = on(0.5); vis.esp.tgt = on(1.5); vis.power.tgt = on(2.4); vis.radar.tgt = on(3.2); vis.wires.tgt = on(4.1); vis.pods.tgt = on(5.0);
         if (u > 5.3 && !S.light) { S.light = true; pulse(); } if (u < 1) S.light = false; } },
-    { ch: 2, tag: '這次執行', st: '完成', t: '背起來試一次：車快到了就震',
-      d: '裝好後的樣子。雷達一直看著身後，後方來車預計 4 秒內會到時，肩帶輕震一次；剩 2 秒時改成密集震動。按住畫面可以拖曳旋轉。',
+    { ch: 2, tag: L10n('這次執行'), st: L10n('完成'), t: L10n('背起來試一次：車快到了就震'),
+      d: L10n('裝好後的樣子。雷達一直看著身後，後方來車預計 4 秒內會到時，肩帶輕震一次；剩 2 秒時改成密集震動。按住畫面可以拖曳旋轉。'),
       prod: true, mode: 'look', view: null,
       anim(t, dt) { if (!sim.on) { S.wait = (S.wait || 0) + dt; if (S.wait > (S.first ? 1.4 : 0.4)) { S.wait = 0; S.first = 1; startSim(); } } } },
 
     /* ---- 之後 ---- */
-    { ch: 3, tag: '暫緩', st: '之後・階段四 聽障受測者實驗', t: '再找聽障受測者：有裝置和沒裝置，哪個比較早發現？',
-      d: '原型穩定後，透過聽障者協會邀請 6～8 位受測者，分別在「沒有裝置（A）」和「配戴裝置（B）」下走路，察覺來車就舉手並往安全側靠，比較哪一種比較早發現。這部分目前暫緩。',
+    { ch: 3, tag: L10n('暫緩'), st: L10n('之後・階段四 聽障受測者實驗'), t: L10n('再找聽障受測者：有裝置和沒裝置，哪個比較早發現？'),
+      d: L10n('原型穩定後，透過聽障者協會邀請 6～8 位受測者，分別在「沒有裝置（A）」和「配戴裝置（B）」下走路，察覺來車就舉手並往安全側靠，比較哪一種比較早發現。這部分目前暫緩。'),
       field: true, view: 'mid', actors: ['W', 'B', 'SPOT', 'SAFE'], cone: null,
       anim(t, dt) { const k = Math.floor(t / 12), u = t % 12, cond = k % 2 ? 'B' : 'A'; loopReset(k);
         W.bag.visible = cond === 'B';
@@ -1684,14 +1916,14 @@ function init() {
         if (!S.alert && a.dist > 0.4 && (cond === 'B' ? a.tta <= 4 : a.dist <= 3)) { S.alert = true; if (cond === 'B') fieldPulse('B'); }
         const tx = S.alert ? 0.45 : 0; W.g.position.set(W.g.position.x + (tx - W.g.position.x) * Math.min(1, dt * 4), 0, zw);
         if (S.alert) W.armR.rotation.x = 2.6;
-        setLab(LB.w, '聽障受測者', `條件 ${cond}：${cond === 'A' ? '沒有裝置' : '配戴裝置'}${S.alert ? '・發現了' : ''}`);
-        setLab(LB.bike, '騎車者', `相距 ${Math.round(a.dist)} m`); setLab(LB.spot, '安全觀察者', '側拍・隨時舉旗');
+        setLab(LB.w, L10n('聽障受測者'), (LANG === 'en' ? `Condition ${cond}: ${cond === 'A' ? 'no device' : 'wearing the device'}${S.alert ? ' · noticed' : ''}` : `條件 ${cond}：${cond === 'A' ? '沒有裝置' : '配戴裝置'}${S.alert ? '・發現了' : ''}`));
+        setLab(LB.bike, L10n('騎車者'), (LANG === 'en' ? `${Math.round(a.dist)} m apart` : `相距 ${Math.round(a.dist)} m`)); setLab(LB.spot, L10n('安全觀察者'), L10n('側拍・隨時舉旗'));
         keys('w', 'bike', 'spot', 'safe'); } }
   ];
   FV.crew = { th: -2.4, ph: 1.12, r: 8.0, t: [-0.6, 0.1, 1.37] };
 
   const dotsEl = $('#dots');
-  STEPS.forEach((s, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', `第 ${i + 1} 步：${s.t}`); if (i && s.ch !== STEPS[i - 1].ch) b.classList.add('gap'); b.addEventListener('click', () => showStep(i)); dotsEl.append(b); });
+  STEPS.forEach((s, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', (LANG === 'en' ? `Step ${i + 1}: ${s.t}` : `第 ${i + 1} 步：${s.t}`)); if (i && s.ch !== STEPS[i - 1].ch) b.classList.add('gap'); b.addEventListener('click', () => showStep(i)); dotsEl.append(b); });
   const chapEl = $('#chap');
   CHAPS.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<i>${i + 1}</i>${c}`; b.addEventListener('click', () => showStep(STEPS.findIndex(s => s.ch === i))); chapEl.append(b); });
   const showActors = list => { for (const k in ACTORS) ACTORS[k].visible = list.includes(k); };
@@ -1699,12 +1931,12 @@ function init() {
     step = (i + STEPS.length) % STEPS.length; const s = STEPS[step];
     if (sim.on) stopSim();
     stepT = 0; for (const k in S) delete S[k]; Object.assign(S, { k: -1, light: false, last: -9, lastI: -1, alert: false, turn: 0 });
-    $('#stepNo').textContent = String(step + 1).padStart(2, '0'); $('#stepOf').textContent = `共 ${STEPS.length} 步`;
-    const tg = $('#stepTag'); tg.textContent = s.tag; tg.classList.toggle('hold', s.tag !== '這次執行');
+    $('#stepNo').textContent = String(step + 1).padStart(2, '0'); $('#stepOf').textContent = (LANG === 'en' ? `of ${STEPS.length}` : `共 ${STEPS.length} 步`);
+    const tg = $('#stepTag'); tg.textContent = s.tag; tg.classList.toggle('hold', s.tag !== L10n('這次執行'));
     $('#stepStage').textContent = s.st; $('#stepT').textContent = s.t; $('#stepD').textContent = s.d;
     $$('#chap button').forEach((b, k) => { b.classList.toggle('on', k === s.ch); b.classList.toggle('done', k < s.ch); });
     $$('#dots button').forEach((b, k) => b.classList.toggle('on', k <= step));
-    $('#prev').disabled = step === 0; $('#next').textContent = step === STEPS.length - 1 ? '回到第一步' : '下一步';
+    $('#prev').disabled = step === 0; $('#next').textContent = step === STEPS.length - 1 ? L10n('回到第一步') : L10n('下一步');
     rest(W); W.g.position.set(0, 0, 0); W.setCoat(false); W.bag.visible = true; B.g.visible = true; W.g.visible = true; SPOT.armL.rotation.x = 0;
     for (const k in vis) vis[k].tgt = 1;
     $('.snote').hidden = !s.field;
@@ -1753,8 +1985,13 @@ function init() {
   $$('[data-style]').forEach(b => b.addEventListener('click', () => { setPodStyle(b.dataset.style); if (page !== 'steps') select('pods'); setTimeout(pulse, 450); }));
   $('#coneBtn').addEventListener('click', () => { if (sim.on && coneOn) stopSim(); setCone(!coneOn); if (page !== 'steps') goView(coneOn ? 'cone' : mode === 'explode' ? 'explode' : 'home'); });
   $('#simBtn').addEventListener('click', startSim);
+  $('#langBtn').addEventListener('click', () => {
+    const next = LANG === 'en' ? 'zh' : 'en';
+    try { localStorage.setItem('gyb-lang', next); sessionStorage.setItem('gyb-resume', JSON.stringify({ page, step })); } catch (e) {}
+    const u = new URL(location.href); u.searchParams.set('lang', next); location.replace(u.href);
+  });
   const panel = $('#panel'), fold = $('#fold');
-  function setFold(min, save = true) { panel.classList.toggle('min', min); fold.setAttribute('aria-expanded', String(!min)); fold.querySelector('span').textContent = min ? '展開' : '收合'; if (save) try { localStorage.setItem('gyb-fold', min ? '1' : '0'); } catch (e) {} }
+  function setFold(min, save = true) { panel.classList.toggle('min', min); fold.setAttribute('aria-expanded', String(!min)); fold.querySelector('span').textContent = min ? L10n('展開') : L10n('收合'); if (save) try { localStorage.setItem('gyb-fold', min ? '1' : '0'); } catch (e) {} }
   let savedFold = null; try { savedFold = localStorage.getItem('gyb-fold'); } catch (e) {}
   setFold(savedFold != null ? savedFold === '1' : innerWidth <= 760);
   fold.addEventListener('click', () => setFold(!panel.classList.contains('min')));
@@ -1835,6 +2072,10 @@ function init() {
   requestAnimationFrame(t => { last = t; loop(t); });
   setTimeout(() => document.body.classList.remove('intro'), 60);
 
+  try {
+    const r = JSON.parse(sessionStorage.getItem('gyb-resume') || 'null'); sessionStorage.removeItem('gyb-resume');
+    if (r && r.page === 'steps') { setPage('steps'); if (r.step) showStep(r.step); }
+  } catch (e) {}
   window.GYB = {
     stop() { running = false; }, start() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } },
     step(dt = 1 / 60, n = 1) { for (let i = 0; i < n; i++) { update(dt); camera.updateMatrixWorld(); updateLabels(); } render(); },
